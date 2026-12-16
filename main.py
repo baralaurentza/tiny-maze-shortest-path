@@ -1,4 +1,5 @@
 import sys,glob,os
+# Revision: breadth-first layers give the shortest path.
 def f(d):
  a=d.split();o=[];i=1
  for _ in range(int(a[0])):
