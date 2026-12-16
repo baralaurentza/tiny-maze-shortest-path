@@ -1,16 +1,43 @@
-import sys,glob,os
-# Revision: breadth-first layers give the shortest path.
-def f(d):
- a=d.split();o=[];i=1
- for _ in range(int(a[0])):
-  r,c=map(int,a[i:i+2]);g='#'.join(a[i+2:i+2+r]);i+=2+r;c+=1
-  q={g.find('S')};e=g.find('E');v={*q};n=0
-  while q and e not in q:
-   q={y for x in q for y in(x-c,x+c,x-1,x+1)if 0<=y<len(g)and g[y]!='#'and y not in v};v|=q;n+=1
-  o+=str(n if e in q else-1),
- return'\n'.join(o)
-p=glob.glob('/input/*.in')
-if p:
- os.makedirs('/output',exist_ok=1)
- for x in p:open('/output/'+x[7:-3]+'.out','w').write(f(open(x).read()))
-else:print(f(open(sys.argv[1]).read()if sys.argv[1:]else sys.stdin.read()))
+import glob
+import os
+import sys
+
+
+# Breadth-first layers: first time the goal appears, steps is shortest.
+def solve(data):
+    tokens = data.split()
+    out = []
+    i = 1
+    for _ in range(int(tokens[0])):
+        rows, cols = map(int, tokens[i:i + 2])
+        grid = "#".join(tokens[i + 2:i + 2 + rows])
+        i += 2 + rows
+        width = cols + 1
+        frontier = {grid.find("S")}
+        goal = grid.find("E")
+        seen = set(frontier)
+        steps = 0
+        while frontier and goal not in frontier:
+            frontier = {
+                y
+                for x in frontier
+                for y in (x - width, x + width, x - 1, x + 1)
+                if 0 <= y < len(grid)
+                and grid[y] != "#"
+                and y not in seen
+            }
+            seen |= frontier
+            steps += 1
+        out.append(str(steps if goal in frontier else -1))
+    return "\n".join(out)
+
+
+paths = glob.glob("/input/*.in")
+if paths:
+    os.makedirs("/output", exist_ok=True)
+    for path in paths:
+        name = os.path.basename(path)[:-3] + ".out"
+        with open(path) as src, open("/output/" + name, "w") as dst:
+            dst.write(solve(src.read()))
+else:
+    print(solve(open(sys.argv[1]).read() if sys.argv[1:] else sys.stdin.read()))
